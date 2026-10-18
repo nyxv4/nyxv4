@@ -20,8 +20,3 @@
 1. Download the specific scripting utility of your choice.
 2. Execute the provided loadstring below.
 ```luau
-loadstring(game:HttpGet("https://raw.githubusercontent.com/nyxv4/nyxv4/main/NewMainScript.lua", true))()
-```
-
-
-
