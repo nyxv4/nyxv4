@@ -64,7 +64,7 @@ do
 	}
 
 	local function createDownloader(text)
-		if vape.Loaded ~= true then
+		if vape.Loaded ~= true and vape.gui then
 			local downloader = vape.Downloader
 			if not downloader then
 				downloader = Instance.new('TextLabel')
@@ -74,10 +74,12 @@ do
 				downloader.TextColor3 = Color3.new(1, 1, 1)
 				downloader.TextSize = 20
 				downloader.TextStrokeTransparency = 0
+				downloader.ZIndex = 1000
 				downloader.Parent = vape.gui
 				vape.Downloader = downloader
 			end
 
+			downloader.Visible = true
 			downloader.Text = 'Downloading '..text
 		end
 	end
@@ -91,6 +93,7 @@ do
 			end)
 
 			if not success or data == '404: Not Found' then
+				clearDownloader()
 				error(data)
 			end
 
@@ -104,9 +107,14 @@ do
 		return (callback or readfile)(path)
 	end
 
-	getvapeasset = not inputService.TouchEnabled and getcustomasset and function(path)
-		return downloadFile(path, getcustomasset)
-	end or function(path)
-		return vapeAssets[path] or ''
+	getvapeasset = function(path)
+		-- Prefer Roblox-hosted assets so loading cannot hang on local file downloads.
+		if vapeAssets[path] then
+			return vapeAssets[path]
+		end
+		if not inputService.TouchEnabled and getcustomasset then
+			return downloadFile(path, getcustomasset)
+		end
+		return ''
 	end
 end

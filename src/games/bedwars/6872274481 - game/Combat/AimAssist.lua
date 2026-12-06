@@ -13,7 +13,7 @@ AimAssist = vape.Categories.Combat:CreateModule({
 	Function = function(callback)
 		if callback then
 			AimAssist:Clean(runService.Heartbeat:Connect(function(dt)
-				if entitylib.isAlive and store.hand.toolType == 'sword' and ((not ClickAim.Enabled) or (tick() - bedwars.SwordController.lastSwing) < 0.4) then
+				if entitylib.isAlive and entitylib.character and entitylib.character.RootPart and store.hand and store.hand.toolType == 'sword' and bedwars.SwordController and ((not ClickAim.Enabled) or (tick() - bedwars.SwordController.lastSwing) < 0.4) then
 					local ent = not KillauraTarget.Enabled and entitylib.EntityPosition({
 						Range = Distance.Value,
 						Part = 'RootPart',
@@ -23,10 +23,12 @@ AimAssist = vape.Categories.Combat:CreateModule({
 						Sort = sortmethods[Sort.Value]
 					}) or store.KillauraTarget
 
-					if ent then
+					if ent and ent.RootPart then
 						local delta = (ent.RootPart.Position - entitylib.character.RootPart.Position)
+						local flatDelta = delta * Vector3.new(1, 0, 1)
 						local localfacing = entitylib.character.RootPart.CFrame.LookVector * Vector3.new(1, 0, 1)
-						local angle = math.acos(localfacing:Dot((delta * Vector3.new(1, 0, 1)).Unit))
+						if flatDelta.Magnitude < 0.001 or localfacing.Magnitude < 0.001 then return end
+						local angle = math.acos(math.clamp(localfacing.Unit:Dot(flatDelta.Unit), -1, 1))
 						if angle >= (math.rad(AngleSlider.Value) / 2) then return end
 						targetinfo.Targets[ent] = tick() + 1
 						gameCamera.CFrame = gameCamera.CFrame:Lerp(CFrame.lookAt(gameCamera.CFrame.p, ent.RootPart.Position), (AimSpeed.Value + (StrafeIncrease.Enabled and (inputService:IsKeyDown(Enum.KeyCode.A) or inputService:IsKeyDown(Enum.KeyCode.D)) and 10 or 0)) * dt)
@@ -62,7 +64,7 @@ Distance = AimAssist:CreateSlider({
 	Min = 1,
 	Max = 30,
 	Default = 30,
-	Suffx = function(val)
+	Suffix = function(val)
 		return val == 1 and 'stud' or 'studs'
 	end
 })

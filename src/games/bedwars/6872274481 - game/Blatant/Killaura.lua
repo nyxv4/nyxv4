@@ -25,11 +25,18 @@ run(function()
 	local AnimationTween
 	local Limit
 	local LegitAura
+	local HighHitreg
+	local DynamicDelay
 	local Particles, Boxes = {}, {}
 	local anims, AnimDelay, AnimTween, armC0 = vape.Libraries.auraanims, tick()
 	local AttackRemote = {FireServer = function() end}
 	task.spawn(function()
-		AttackRemote = bedwars.Client:Get(remotes.AttackEntity).instance
+		local success, remote = pcall(function()
+			return bedwars.Client:Get(remotes.AttackEntity).instance
+		end)
+		if success and remote then
+			AttackRemote = remote
+		end
 	end)
 
 	local function getAttackData()
@@ -42,9 +49,10 @@ run(function()
 		end
 
 		local sword = Limit.Enabled and store.hand or store.tools.sword
-		if not sword or not sword.tool then return false end
+		if not sword or not sword.tool or not bedwars.ItemMeta then return false end
 
 		local meta = bedwars.ItemMeta[sword.tool.Name]
+		if not meta or not meta.sword then return false end
 		if Limit.Enabled then
 			if store.hand.toolType ~= 'sword' or bedwars.DaoController.chargingMaid then return false end
 		end
@@ -144,7 +152,9 @@ run(function()
 
 							for _, v in plrs do
 								local delta = (v.RootPart.Position - selfpos)
-								local angle = math.acos(localfacing:Dot((delta * Vector3.new(1, 0, 1)).Unit))
+								local flatDelta = delta * Vector3.new(1, 0, 1)
+								if flatDelta.Magnitude < 0.001 or localfacing.Magnitude < 0.001 then continue end
+								local angle = math.acos(math.clamp(localfacing.Unit:Dot(flatDelta.Unit), -1, 1))
 								if angle > (math.rad(AngleSlider.Value) / 2) then continue end
 
 								table.insert(attacked, {
@@ -171,7 +181,7 @@ run(function()
 
 								if delta.Magnitude > AttackRange.Value then continue end
 
-								local actualRoot = v.Character.PrimaryPart
+								local actualRoot = v.Character and v.Character.PrimaryPart
 								if actualRoot then
 									local dir = CFrame.lookAt(selfpos, actualRoot.Position).LookVector
 									local pos = selfpos + dir * math.max(delta.Magnitude - 14.399, 0)
@@ -215,7 +225,14 @@ run(function()
 						entitylib.character.RootPart.CFrame = CFrame.lookAt(entitylib.character.RootPart.Position, Vector3.new(vec.X, entitylib.character.RootPart.Position.Y + 0.001, vec.Z))
 					end
 
-					task.wait(#attacked > 0 and #attacked * 0.02 or 1 / UpdateRate.Value)
+					local delay = #attacked > 0 and #attacked * 0.02 or 1 / UpdateRate.Value
+					if HighHitreg.Enabled then
+						delay = math.min(delay, 0.01)
+					end
+					if DynamicDelay.Enabled then
+						delay = math.max(delay - math.clamp(store.attackReach or 0, 0, 10) * 0.001, 0.005)
+					end
+					task.wait(delay)
 				until not Killaura.Enabled
 			else
 				store.KillauraTarget = nil
@@ -478,5 +495,15 @@ run(function()
 	LegitAura = Killaura:CreateToggle({
 		Name = 'Swing only',
 		Tooltip = 'Only attacks while swinging manually'
+	})
+	HighHitreg = Killaura:CreateToggle({
+		Name = 'High hitreg',
+		Default = false,
+		Tooltip = 'Uses a tighter attack loop; disabled by default'
+	})
+	DynamicDelay = Killaura:CreateToggle({
+		Name = 'Dynamic delay',
+		Default = false,
+		Tooltip = 'Adjusts attack timing using recent hit distance'
 	})
 end)
