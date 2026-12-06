@@ -403,7 +403,7 @@ custombox.FocusLost:Connect(function(enter)
 	if enter then
 		local success, parsed = pcall(function()
 			local commas = custombox.Text:split(',')
-			return tonumber(commas[1]) and Color3.fromRGB(tonumber(commas[1]), tonumber(commas[2]), tonumber(commas[3])) or Color3.fromHex(valuebox.Text)
+			return tonumber(commas[1]) and Color3.fromRGB(tonumber(commas[1]), tonumber(commas[2]), tonumber(commas[3])) or Color3.fromHex(custombox.Text)
 		end)
 
 		if success then

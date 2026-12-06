@@ -44,7 +44,8 @@ local function nearChest()
 end
 
 local function handleState()
-	local chest = replicatedStorage.Inventories:FindFirstChild(lplr.Name..'_personal')
+	local inventories = replicatedStorage:FindFirstChild('Inventories')
+	local chest = inventories and inventories:FindFirstChild(lplr.Name..'_personal')
 	if not chest then return end
 
 	local mapCF = workspace.MapCFrames:FindFirstChild((lplr:GetAttribute('Team') or 1)..'_spawn')
