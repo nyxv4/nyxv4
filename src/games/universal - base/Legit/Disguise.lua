@@ -77,7 +77,7 @@ local function localAdded(char)
 		end
 	else
 		local success, data = pcall(function()
-			data = marketplaceService:GetProductInfo(IDBox.Value == '' and 43 or tonumber(IDBox.Value), Enum.InfoType.Bundle)
+			return marketplaceService:GetProductInfo(IDBox.Value == '' and 43 or tonumber(IDBox.Value), Enum.InfoType.Bundle)
 		end)
 
 		if success and Disguise.Enabled then
@@ -85,7 +85,7 @@ local function localAdded(char)
 				local animate = char.Character:FindFirstChild('Animate')
 				if not animate then return end
 
-				for _, item in desc.Items do
+				for _, item in data.Items do
 					local itemtype = item.Name:split(' ')[2]:lower()
 					if itemtype ~= 'animation' then
 						local suc, obj = pcall(function()

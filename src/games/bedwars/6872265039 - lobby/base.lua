@@ -58,7 +58,7 @@ run(function()
 	end)
 end)
 
-for _, v in vape.Modules do
+for i, v in vape.Modules do
 	if v.Category == 'Combat' then
 		vape:Remove(i)
 	end

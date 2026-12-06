@@ -1,7 +1,7 @@
 local PhaseHammer
 local old
 
-local function getEnv()
+local function getEnv(mod)
 	local renv = getsenv(mod)
 	if not (renv and renv.OnClick) then
 		repeat
@@ -17,7 +17,7 @@ local function addHammer(hammer)
 	if hammer and hammer.Name == 'Hammer' then
 		local mod = hammer:WaitForChild('LocalClubScript', 3)
 		if mod and PhaseHammer.Enabled then
-			local env = getEnv()
+			local env = getEnv(mod)
 			if not env then return end
 
 			old = env.OnClick

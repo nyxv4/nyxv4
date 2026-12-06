@@ -115,13 +115,13 @@ end
 local function canClick()
 	local mousepos = (inputService:GetMouseLocation() - guiService:GetGuiInset())
 	for _, v in lplr.PlayerGui:GetGuiObjectsAtPosition(mousepos.X, mousepos.Y) do
-		local obj = v:FindFirstAncestorOfClass('ScreenGui')
+		local obj = hit:FindFirstAncestorOfClass('ScreenGui')
 		if v.Active and v.Visible and obj and obj.Enabled then
 			return false
 		end
 	end
 	for _, v in coreGui:GetGuiObjectsAtPosition(mousepos.X, mousepos.Y) do
-		local obj = v:FindFirstAncestorOfClass('ScreenGui')
+		local obj = hit:FindFirstAncestorOfClass('ScreenGui')
 		if v.Active and v.Visible and obj and obj.Enabled then
 			return false
 		end

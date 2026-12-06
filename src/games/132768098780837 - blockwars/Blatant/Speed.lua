@@ -17,6 +17,7 @@ Speed = vape.Categories.Blatant:CreateModule({
 					local state = entitylib.character.Humanoid:GetState()
 					if state == Enum.HumanoidStateType.Climbing then return end
 					applySpeed(Value.Value, dt)
+					local movevec = entitylib.character.Humanoid.MoveDirection
 
 					if AutoJump.Enabled and entitylib.character.Humanoid.FloorMaterial ~= Enum.Material.Air and movevec ~= Vector3.zero then
 						if AutoJumpCustom.Enabled then

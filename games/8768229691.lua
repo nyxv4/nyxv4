@@ -390,7 +390,7 @@ run(function()
 			v:Destroy()
 		end
 		table.clear(ControllerTable)
-		table.clear(RemoteTable)
+		table.clear(remotes)
 		table.clear(vapeEvents)
 		table.clear(skywars)
 		table.clear(store.blocks)
