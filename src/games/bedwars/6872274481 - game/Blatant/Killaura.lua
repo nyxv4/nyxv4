@@ -31,11 +31,15 @@ run(function()
 	local anims, AnimDelay, AnimTween, armC0 = vape.Libraries.auraanims, tick()
 	local AttackRemote = {FireServer = function() end}
 	task.spawn(function()
-		local success, remote = pcall(function()
-			return bedwars.Client:Get(remotes.AttackEntity).instance
-		end)
-		if success and remote then
-			AttackRemote = remote
+		for _ = 1, 240 do
+			local success, remote = pcall(function()
+				return bedwars.Client:Get(remotes.AttackEntity).instance
+			end)
+			if success and remote then
+				AttackRemote = remote
+				break
+			end
+			task.wait(0.5)
 		end
 	end)
 
