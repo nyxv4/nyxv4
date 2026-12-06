@@ -2,12 +2,13 @@ repeat task.wait() until game:IsLoaded()
 if shared.vape then shared.vape:Uninject() end
 
 local vape
+local nativeLoadstring = loadstring
 local loadstring = function(...)
-	local res, err = loadstring(...)
+	local res, err = nativeLoadstring(...)
 	if err and vape then
 		vape:CreateNotification('Vape', 'Failed to load : '..err, 30, 'alert')
 	end
-	return res
+	return res, err
 end
 local queue_on_teleport = queue_on_teleport or function() end
 local isfile = isfile or function(file)
@@ -39,7 +40,18 @@ end
 
 local function finishLoading()
 	vape.Init = nil
-	vape:Load()
+	local loaded, loadError = pcall(function()
+		vape:Load()
+	end)
+	if not loaded then
+		if vape.ClearLoadingState then
+			vape:ClearLoadingState()
+		end
+		if vape.CreateNotification then
+			vape:CreateNotification('Vape', 'Failed to finish loading: '..tostring(loadError), 15, 'alert')
+		end
+		return false
+	end
 	task.spawn(function()
 		repeat
 			vape:Save()
@@ -76,6 +88,7 @@ local function finishLoading()
 			vape:CreateNotification('Finished Loading', vape.VapeButton and 'Press the button in the top right to open GUI' or 'Press '..table.concat(vape.GUIBind.Keys, ' + '):upper()..' to open GUI', 5)
 		end
 	end
+	return true
 end
 
 if not isfile('newvape/profiles/gui.txt') then
@@ -90,17 +103,37 @@ vape = loadstring(downloadFile('newvape/guis/'..gui..'.lua'), 'gui')()
 shared.vape = vape
 
 if not shared.VapeIndependent then
-	loadstring(downloadFile('newvape/games/universal.lua'), 'universal')()
-	if isfile('newvape/games/'..game.PlaceId..'.lua') then
-		loadstring(readfile('newvape/games/'..game.PlaceId..'.lua'), tostring(game.PlaceId))(...)
-	else
-		if not shared.VapeDeveloper then
-			local success, data = pcall(downloadFile, 'newvape/games/'..game.PlaceId..'.lua')
-			if success then
-				loadstring(data, tostring(game.PlaceId))(...)
-			end
+	local universalSuccess, universalError = pcall(function()
+		loadstring(downloadFile('newvape/games/universal.lua'), 'universal')()
+	end)
+	if not universalSuccess and vape.CreateNotification then
+		vape:CreateNotification('Vape', 'Universal module failed: '..tostring(universalError), 15, 'alert')
+	end
+
+	local gamePath = 'newvape/games/'..game.PlaceId..'.lua'
+	local gameData
+	if isfile(gamePath) then
+		gameData = readfile(gamePath)
+	elseif not shared.VapeDeveloper then
+		local success, data = pcall(downloadFile, gamePath)
+		if success then
+			gameData = data
 		end
 	end
+	if gameData then
+		local args = table.pack(...)
+		local moduleSuccess, moduleError = pcall(function()
+			local moduleChunk, compileError = loadstring(gameData, tostring(game.PlaceId))
+			if not moduleChunk then
+				error(compileError)
+			end
+			moduleChunk(table.unpack(args, 1, args.n))
+		end)
+		if not moduleSuccess and vape.CreateNotification then
+			vape:CreateNotification('Vape', 'Game module failed: '..tostring(moduleError), 15, 'alert')
+		end
+	end
+
 	finishLoading()
 else
 	vape.Init = finishLoading

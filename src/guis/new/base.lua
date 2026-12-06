@@ -48,6 +48,18 @@ local TextGUI
 local scale = {Scale = 1}
 local gui
 
+local function clearDownloader()
+	local downloader = vape.Downloader
+	if downloader then
+		pcall(function() downloader:Destroy() end)
+		vape.Downloader = nil
+	end
+end
+
+function vape:ClearLoadingState()
+	clearDownloader()
+end
+
 local isfile = isfile or function(file)
 	local success, data = pcall(function()
 		return readfile(file)
@@ -529,10 +541,7 @@ function vape:Load(skipgui, profile)
 		self:CreateNotification('Profile swap to <font color="#FFAA00">'..self.Profile..'</font>', toggleCount..' modules enabled', 3)
 	end
 
-	if self.Downloader then
-		self.Downloader:Destroy()
-		self.Downloader = nil
-	end
+	clearDownloader()
 
 	self.Loaded = canSave
 
@@ -673,6 +682,10 @@ function vape:SortCategories()
 end
 
 function vape:Uninject()
+	clearDownloader()
+	if clickgui then
+		clickgui.Visible = false
+	end
 	self:Save()
 	self.Loaded = nil
 

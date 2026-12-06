@@ -636,8 +636,13 @@ vape:Clean(scale:GetPropertyChangedSignal('Scale'):Connect(function()
 	end
 end))
 
-vape:Clean(vape.GUIBind.Triggered:Connect(function()
-	if vape.ThreadFix then
+function vape:ToggleGUI(visible)
+	if not clickgui then return end
+	if visible == nil then
+		visible = not clickgui.Visible
+	end
+
+	if self.ThreadFix then
 		setthreadidentity(8)
 	end
 
@@ -645,14 +650,25 @@ vape:Clean(vape.GUIBind.Triggered:Connect(function()
 		window.Visible = false
 	end
 
+	clickgui.Visible = visible
+	if self.Downloader then
+		self.Downloader.Visible = visible
+	end
+	if tooltip then
+		tooltip.Visible = false
+	end
+
 	for _, module in self.Modules do
 		if module.Bind.Mobile then
-			module.Bind.Mobile.Visible = clickgui.Visible
+			module.Bind.Mobile.Visible = not visible
 		end
 	end
 
-	clickgui.Visible = not clickgui.Visible
-	vape:BlurCheck()
+	self:BlurCheck()
+end
+
+vape:Clean(vape.GUIBind.Triggered:Connect(function()
+	self:ToggleGUI()
 end))
 
 vape:Clean(inputService.InputBegan:Connect(function(input)

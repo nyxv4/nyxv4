@@ -308,9 +308,7 @@ if inputService.TouchEnabled then
 				setthreadidentity(8)
 			end
 
-			clickgui.Visible = false
-			tooltip.Visible = false
-			vape:BlurCheck()
+			vape:ToggleGUI(false)
 			for _, module in vape.Modules do
 				if module.Bind.Mobile then
 					module.Bind.Mobile.Visible = true

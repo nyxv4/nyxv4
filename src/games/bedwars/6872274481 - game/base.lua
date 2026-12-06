@@ -30,11 +30,6 @@ end
 local gameCamera = workspace.CurrentCamera
 local lplr = playersService.LocalPlayer
 
-local kickThread = task.spawn(lplr.Kick, lplr, 'Bedwars is no longer supported by Vape V4, thank you for 5 years of support ❤️')
-if coroutine.status(kickThread) ~= 'dead' then
-	game:Shutdown()
-end
-
 local vape = shared.vape
 local entitylib = vape.Libraries.entity
 local targetinfo = vape.Libraries.targetinfo
@@ -433,8 +428,12 @@ local sortmethods = {
 	Angle = function(a, b)
 		local selfrootpos = entitylib.character.RootPart.Position
 		local localfacing = entitylib.character.RootPart.CFrame.LookVector * Vector3.new(1, 0, 1)
-		local angle = math.acos(localfacing:Dot(((a.Entity.RootPart.Position - selfrootpos) * Vector3.new(1, 0, 1)).Unit))
-		local angle2 = math.acos(localfacing:Dot(((b.Entity.RootPart.Position - selfrootpos) * Vector3.new(1, 0, 1)).Unit))
+		local adelta = (a.Entity.RootPart.Position - selfrootpos) * Vector3.new(1, 0, 1)
+		local bdelta = (b.Entity.RootPart.Position - selfrootpos) * Vector3.new(1, 0, 1)
+		if localfacing.Magnitude < 0.001 or adelta.Magnitude < 0.001 or bdelta.Magnitude < 0.001 then return false end
+		local facing = localfacing.Unit
+		local angle = math.acos(math.clamp(facing:Dot(adelta.Unit), -1, 1))
+		local angle2 = math.acos(math.clamp(facing:Dot(bdelta.Unit), -1, 1))
 		return angle < angle2
 	end
 }
